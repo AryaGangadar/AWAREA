@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <title>Issue Details</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Raleway", sans-serif;
+      background: radial-gradient(circle at top, #120b22, #0b0615);
+      color: white;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      padding: 50px;
+    }
+
+    .back {
+      margin-bottom: 20px;
+      display: inline-block;
+      color: #c084fc;
+      text-decoration: none;
+    }
+
+    .card {
+      background: linear-gradient(145deg, rgba(30, 20, 60, 0.9), rgba(15, 10, 30, 0.9));
+      border-radius: 30px;
+      padding: 40px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .status {
+      padding: 8px 22px;
+      border-radius: 30px;
+      font-weight: 600;
+    }
+
+    .Pending {
+      background: #f59e0b;
+      color: #111;
+    }
+
+    .InProgress {
+      background: #3b82f6;
+    }
+
+    .Resolved {
+      background: #22c55e;
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+    }
+
+    .box {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 20px;
+      padding: 25px;
+    }
+
+    .box h3 {
+      color: #c084fc;
+      margin-bottom: 10px;
+    }
+
+    /* Image */
+    .issue-img {
+      width: 100%;
+      border-radius: 20px;
+      margin-top: 15px;
+    }
+
+    /* Timeline */
+    .timeline {
+      margin-top: 40px;
+    }
+
+    .step {
+      margin-bottom: 18px;
+      padding-left: 15px;
+      border-left: 3px solid #7c3aed;
+      opacity: 0.9;
+    }
+
+    /* Actions */
+    .actions {
+      margin-top: 40px;
+      display: flex;
+      gap: 15px;
+    }
+
+    .btn {
+      padding: 12px 26px;
+      border-radius: 30px;
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .resolve {
+      background: #22c55e;
+    }
+
+    .progress {
+      background: #3b82f6;
+    }
+
+    .reject {
+      background: #ef4444;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <a href="{% url 'dashboard:authority_dashboard' %}" class="back">← Back to Dashboard</a>
+
+    <div class="card">
+
+      <!-- HEADER -->
+      <div class="header">
+        <h2>Issue #{{ issue.report_id }}</h2>
+        <span class="status {{ issue.status }}">{{ issue.status }}</span>
+      </div>
+
+      <!-- INFO GRID -->
+      <div class="grid">
+
+        <div class="box">
+          <h3>Citizen Details</h3>
+          <p><strong>Name:</strong> {{ issue.user.username }}</p>
+          <p><strong>Email:</strong> {{ issue.user.email }}</p>
+          <p><strong>Submitted:</strong> {{ issue.created_at|date:"M d, Y" }}</p>
+        </div>
+
+        <div class="box">
+          <h3>Location</h3>
+          <p>{{ issue.location }}</p>
+        </div>
+
+        <div class="box">
+          <h3>Description</h3>
+          <p>{{ issue.description }}</p>
+        </div>
+
+        <div class="box">
+          <h3>🧠 AI Analysis</h3>
+
+          <p><strong>AI Title:</strong> {{ issue.title|default:"Not generated" }}</p>
+
+          <p><strong>Department:</strong> {{ issue.ai_department|default:"Other" }}</p>
+          <p><strong>Priority:</strong> {{ issue.ai_priority|default:"Medium" }}</p>
+
+          <p><strong>AI Explanation:</strong></p>
+          <p>{{ issue.explanation|default:"Not available" }}</p>
+
+          <p><strong>Formal Complaint:</strong></p>
+          <pre style="white-space: pre-wrap;">{{ issue.ai_formal_complaint|default:"Not generated" }}</pre>
+
+          <p><strong>Action Plan:</strong></p>
+          <pre style="white-space: pre-wrap;">{{ issue.ai_action_plan|default:"Not generated" }}</pre>
+
+        </div>
+
+        <div class="box">
+          <h3>Evidence</h3>
+          {% if issue.image %}
+          <img src="{{ issue.image.url }}" class="issue-img">
+          {% else %}
+          <p>No image provided.</p>
+          {% endif %}
+        </div>
+
+      </div>
+
+      <!-- TIMELINE -->
+      <div class="timeline">
+        <h3 style="color:#c084fc">Issue Timeline</h3>
+        <div class="step">📌 Issue reported by citizen</div>
+        <div class="step">🛠 Assigned to department</div>
+        <div class="step">✅ Resolution pending</div>
+      </div>
+
+      <!-- ACTIONS -->
+      <form method="POST" action="{% url 'dashboard:authority_update_issue_status' issue.id %}">
+        {% csrf_token %}
+
+        <div class="actions">
+          <button name="action" value="progress" class="btn progress">
+            Mark In Progress
+          </button>
+
+          <button name="action" value="resolved" class="btn resolve">
+            Mark Resolved
+          </button>
+
+          <button name="action" value="rejected" class="btn reject">
+            Reject
+          </button>
+          
+          <textarea name="remark" placeholder="Authority remark..."
+            style="width:100%; padding:12px; border-radius:15px; margin-top:20px;"></textarea>
+
+        </div>
+      </form>
+
+
+    </div>
+  </div>
+
+</body>
+
+</html>

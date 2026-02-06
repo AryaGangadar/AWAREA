@@ -1,0 +1,163 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Raleway', sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      background: url("{% static 'accounts/city.png' %}") center/cover no-repeat;
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+     /* background: radial-gradient(circle at top, #120b22, #0b0615);*/
+    }
+
+    /* CARD */
+    .signup-card {
+      width: 420px;
+      padding: 45px;
+      border-radius: 28px;
+      color: #fff;
+
+      backdrop-filter: blur(20px);
+      background: linear-gradient(145deg,
+          rgba(80, 0, 140, 0.35),
+          rgba(30, 0, 60, 0.65));
+
+      box-shadow:
+        0 0 50px rgba(168, 85, 247, 0.25),
+        inset 0 0 25px rgba(255, 255, 255, 0.05);
+    }
+
+    .signup-card h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-weight: 500;
+      color: #e9d5ff;
+    }
+
+    /* INPUT GROUP */
+    .input-group {
+      position: relative;
+      margin-bottom: 22px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 16px 48px 16px 18px;
+      border-radius: 30px;
+      border: none;
+      outline: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: white;
+      font-size: 14px;
+    }
+
+    /* EYE ICON */
+    .toggle-eye {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      font-size: 16px;
+      opacity: 0.7;
+    }
+
+    /* BUTTON */
+    .signup-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      color: white;
+      font-size: 15px;
+      background: linear-gradient(135deg, #a855f7, #7c3aed);
+      box-shadow: 0 10px 30px rgba(168, 85, 247, 0.6);
+      transition: 0.3s;
+    }
+
+    .signup-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 40px rgba(168, 85, 247, 0.9);
+    }
+
+    /* LOGIN TEXT */
+    .login-text {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    .login-text a {
+      color: #c084fc;
+      text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="signup-card">
+    <h2>Create Account</h2>
+
+    <form method="POST">
+      {% csrf_token %}
+
+      <div class="input-group">
+        <input type="text" name="username" placeholder="User Name" required>
+      </div>
+
+      <div class="input-group">
+        <input type="email" name="email" placeholder="Email Address" required>
+      </div>
+
+      <!-- PASSWORD -->
+      <div class="input-group">
+        <input type="password" id="password" name="password" placeholder="Password" required>
+        <span class="toggle-eye" onclick="togglePassword('password')">👁</span>
+      </div>
+
+      <!-- CONFIRM PASSWORD -->
+      <div class="input-group">
+        <input type="password" id="confirm_password" name="confirm_password" placeholder="Confirm Password" required>
+        <span class="toggle-eye" onclick="togglePassword('confirm_password')">👁</span>
+      </div>
+
+      <button class="signup-btn">Sign Up</button>
+
+      <p class="login-text">
+        Already have an account?
+        <a href="{% url 'user_login' %}">Login</a>
+      </p>
+    </form>
+  </div>
+
+  <script>
+    function togglePassword(id) {
+      const input = document.getElementById(id);
+      input.type = input.type === "password" ? "text" : "password";
+    }
+  </script>
+
+</body>
+
+</html>

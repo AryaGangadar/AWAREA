@@ -1,0 +1,175 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>My Profile | Awarea</title>
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      background: url('{% static "accounts/forprofile.png" %}') no-repeat center/cover;
+      color: white;
+      font-family: 'Raleway', sans-serif;
+    }
+
+    .profile-card {
+      max-width: 520px;
+      margin: 120px auto;
+      padding: 40px;
+      border-radius: 30px;
+      background: linear-gradient(145deg, rgba(28, 17, 45, 0.9), rgba(50, 35, 70, 0.9));
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+      text-align: center;
+    }
+
+    .avatar-preview {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 3px solid #a855f7;
+      margin-bottom: 20px;
+    }
+
+    .avatar-options {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 25px;
+    }
+
+    .avatar-options input {
+      display: none;
+    }
+
+    .avatar-options img {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      cursor: pointer;
+      opacity: 0.6;
+      border: 2px solid transparent;
+      transition: 0.3s;
+    }
+
+    .avatar-options input:checked+img {
+      opacity: 1;
+      border-color: #a855f7;
+      transform: scale(1.1);
+    }
+
+    .save-btn,
+    .logout-btn {
+      padding: 12px 30px;
+      border-radius: 30px;
+      background: linear-gradient(135deg, #a855f7, #7c3aed);
+      border: none;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+      margin-top: 15px;
+    }
+
+    .save-btn:hover,
+    .logout-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .profile-info {
+      text-align: left;
+      margin-top: 25px;
+    }
+
+    .back-btn {
+      display: inline-block;
+      color: #c4b5fd;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .back-btn:hover {
+      text-decoration: underline;
+    }
+    .btn-primary {
+    display: inline-block;
+    padding: 12px 26px;
+    border-radius: 25px;
+    background: linear-gradient(45deg, #a855f7, #7c3aed);
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+  </style>
+</head>
+
+<body>
+
+  <div class="profile-card">
+    <h2>My Profile</h2>
+
+    <!-- CURRENT AVATAR -->
+    <img src="{% static user.profile.avatar %}" class="avatar-preview" id="currentAvatar">
+
+    <form method="POST">
+      {% csrf_token %}
+
+      <div class="avatar-options">
+        {% for avatar in avatar_choices %}
+        <label>
+          <input type="radio" name="avatar" value="{{ avatar }}" data-img="{% static avatar %}"
+            {% if user.profile.avatar == avatar %}checked{% endif %}>
+          <img src="{% static avatar %}">
+        </label>
+        {% endfor %}
+      </div>
+
+      <button type="submit" class="logout-btn">Save Avatar</button>
+      {% if saved %}
+      <p style="color:#a855f7; margin-top:10px;">
+        Avatar updated ✔
+      </p>
+      {% endif %}
+
+    </form>
+
+
+    <div class="profile-info">
+      <p><strong>Username:</strong> {{ user.username }}</p>
+      <p><strong>Email:</strong> {{ user.email|default:"Not provided" }}</p>
+      <p><strong>Joined:</strong> {{ user.date_joined|date:"d M Y" }}</p>
+    </div>
+    {% if user.is_superuser %}
+    <a href="{% url 'dashboard:admin_dashboard' %}" class="btn-primary">Go to Dashboard</a>
+
+    {% elif user.profile.role == 'authority' %}
+    <a href="{% url 'dashboard:authority_dashboard' %}" class="btn-primary">Go to Dashboard</a>
+
+    {% else %}
+    <a href="{% url 'homepage' %}" class="btn-primary">Go to Home</a>
+    {% endif %}
+    <a href="{% url 'logout' %}">
+      <button class="logout-btn">Logout</button>
+    </a>
+
+    <div style="margin-top: 15px;">
+      <a href="{% url 'homepage' %}" class="back-btn">← Go Back</a>
+    </div>
+
+  </div>
+
+
+  <script>
+    const preview = document.getElementById('currentAvatar');
+
+    document.querySelectorAll('input[name="avatar"]').forEach(radio => {
+      radio.addEventListener('change', function () {
+        preview.src = this.dataset.img;
+      });
+    });
+  </script>
+
+</body>
+
+</html>

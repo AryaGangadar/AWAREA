@@ -1,0 +1,143 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Report Details</title>
+
+<style>
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #120b22, #0b0615);
+  font-family: "Raleway", sans-serif;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.card {
+  width: 80%;
+  max-width: 900px;
+  background: linear-gradient(145deg, rgba(30,20,60,0.95), rgba(15,10,30,0.95));
+  border-radius: 30px;
+  padding: 50px;
+  box-shadow: 0 15px 50px rgba(0,0,0,0.6);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.status {
+  padding: 6px 18px;
+  border-radius: 20px;
+  font-size: 14px;
+}
+
+.section {
+  margin-top: 30px;
+}
+.status {
+  padding: 6px 18px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-block;
+}
+
+.status.pending {
+  background: #f59e0b;
+}
+
+.status.resolved {
+  background: #22c55e;
+}
+
+.label {
+  opacity: 0.7;
+  font-size: 14px;
+}
+
+.value {
+  font-size: 18px;
+  margin-top: 5px;
+}
+
+.suggestions {
+  margin-top: 40px;
+  background: rgba(255,255,255,0.05);
+  padding: 25px;
+  border-radius: 20px;
+}
+
+.actions {
+  margin-top: 40px;
+  display: flex;
+  gap: 20px;
+}
+
+.btn {
+  padding: 12px 26px;
+  border-radius: 25px;
+  text-decoration: none;
+  color: white;
+  background: linear-gradient(135deg, #a855f7, #7c3aed);
+  transition: 0.3s;
+}
+
+.btn:hover {
+  transform: scale(1.05);
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+  <div class="header">
+    <h2>Report ID: {{ issue.report_id }}</h2>
+<div class="status {% if issue.status == 'Pending' %}pending{% else %}resolved{% endif %}">
+  {{ issue.status }}
+</div>
+  </div>
+
+  <div class="section">
+    <div class="label">Location</div>
+    <div class="value">{{ issue.location }}</div>
+  </div>
+
+  <div class="section">
+    <div class="label">Description</div>
+    <div class="value">{{ issue.description }}</div>
+  </div>
+
+  {% if issue.image %}
+  <div class="section">
+    <div class="label">Attached Image</div><br>
+    <img src="{{ issue.image.url }}" width="100%" style="border-radius:20px;">
+  </div>
+  {% endif %}
+
+  <div class="suggestions">
+    <h3>What happens next?</h3>
+    <ul>
+      <li>Your issue has been forwarded to the responsible department.</li>
+      <li>Status will update as officials take action.</li>
+      <li>You will be notified once the issue is resolved.</li>
+    </ul>
+  </div>
+
+  <div class="actions">
+    <a href="{% url 'homepage' %}" class="btn">Back to Home</a>
+    <a href="#track" class="btn">Track Another</a>
+  </div>
+
+</div>
+
+</body>
+</html>

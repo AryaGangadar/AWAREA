@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Admin Settings</title>
+
+<style>
+body {
+  background: radial-gradient(circle at top, #120b22, #0b0615);
+  color: white;
+  font-family: "Raleway", sans-serif;
+  padding: 50px;
+}
+
+.card {
+  max-width: 700px;
+  margin: auto;
+  background: linear-gradient(145deg, rgba(30,20,60,0.9), rgba(15,10,30,0.9));
+  padding: 40px;
+  border-radius: 30px;
+  box-shadow: 0 12px 35px rgba(0,0,0,0.6);
+}
+
+h2 {
+  color: #c084fc;
+  margin-bottom: 30px;
+}
+
+.setting {
+  margin-bottom: 25px;
+}
+
+.setting p {
+  opacity: 0.8;
+}
+
+.btn {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 10px 22px;
+  border-radius: 25px;
+  background: linear-gradient(135deg, #a855f7, #7c3aed);
+  color: white;
+  text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h2>Admin Settings</h2>
+
+{% load i18n %}
+
+<div class="setting">
+  <!--
+
+  <h4>🌐 Language</h4>
+  <p>Choose admin panel language</p>
+
+  <form action="{% url 'set_language' %}" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.path }}">
+    <select name="language" onchange="this.form.submit()"
+            style="padding:10px;border-radius:20px;">
+      <option value="en">English</option>
+      <option value="hi">Hindi</option>
+      <option value="ml">Malayalam</option>
+    </select>
+  </form>
+</div>
+-->
+<hr>
+
+<div class="setting">
+  <h4>🔔 Notifications</h4>
+  <p>Email & SMS alerts (coming soon)</p>
+</div>
+
+<hr>
+
+<div class="setting">
+  <h4>🔒 Security</h4>
+  <a href="/admin/password_change/" class="btn">Change Password</a>
+</div>
+<hr>
+
+  <a href="{% url 'admin_dashboard' %}" class="btn">Back to Dashboard</a>
+</div>
+
+</body>
+</html>

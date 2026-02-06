@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard</title>
+
+  <style>
+    /* ===== AI MOOD BADGES ===== */
+    .mood-badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    .mood-Urgent {
+      background: rgba(239, 68, 68, 0.2);
+      color: #ef4444;
+    }
+
+    .mood-Angry {
+      background: rgba(249, 115, 22, 0.2);
+      color: #f97316;
+    }
+
+    .mood-Sad {
+      background: rgba(59, 130, 246, 0.2);
+      color: #3b82f6;
+    }
+
+    .mood-Positive {
+      background: rgba(34, 197, 94, 0.2);
+      color: #22c55e;
+    }
+
+    .mood-Neutral {
+      background: rgba(255, 255, 255, 0.15);
+      color: #e5e7eb;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Raleway", sans-serif;
+      background: radial-gradient(circle at top, #120b22, #0b0615);
+      color: white;
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: linear-gradient(180deg, rgba(28, 17, 45, 0.95), rgba(10, 6, 20, 0.95));
+      padding: 30px 20px;
+      box-shadow: 4px 0 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .sidebar h2 {
+      margin-bottom: 40px;
+      text-align: center;
+      color: #c084fc;
+    }
+
+    .sidebar a {
+      display: block;
+      padding: 12px 18px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      color: #e9d5ff;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+
+    .sidebar a:hover {
+      background: rgba(168, 85, 247, 0.25);
+      transform: translateX(6px);
+    }
+
+    /* Main */
+    .main {
+      flex: 1;
+      padding: 40px;
+    }
+
+    .header {
+      font-size: 28px;
+      margin-bottom: 25px;
+    }
+
+    /* Table */
+    .table-box {
+      background: linear-gradient(145deg, rgba(30, 20, 60, 0.9), rgba(15, 10, 30, 0.9));
+      border-radius: 25px;
+      padding: 25px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    th {
+      color: #c084fc;
+      text-align: left;
+    }
+
+    tr:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* Status */
+    .status {
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .Pending {
+      background: #f59e0b;
+      color: #111;
+    }
+
+    .InProgress {
+      background: #3b82f6;
+    }
+
+    .Resolved {
+      background: #22c55e;
+    }
+
+    .Rejected {
+      background: #ef4444;
+      color: #111;
+    }
+
+
+    /* Action */
+    .view-btn {
+      color: #c084fc;
+      text-decoration: none;
+    }
+
+    .view-btn:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <h2>Admin Panel</h2>
+      <a href="{% url 'dashboard:admin_dashboard' %}">📊 Dashboard</a>
+      <a href="{% url 'dashboard:admin_feedbacks' %}">📝 Feedback & Complaints</a>
+      <a href="{% url 'logout' %}">🚪 Logout</a>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+      <div class="header">Reported Issues</div>
+
+      <div class="table-box">
+        <table>
+          <tr>
+            <th>Report ID</th>
+            <th>User</th>
+            <th>Location</th>
+            <th>Issue (AI)</th>
+
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+
+          {% for issue in issues %}
+          <tr>
+            <td>{{ issue.report_id }}</td>
+            <td>{{ issue.user.username }}</td>
+            <td>{{ issue.location }}</td>
+            <td>
+              <strong>{{ issue.title|default:"No AI Title" }}</strong>
+
+              <span class="mood-badge mood-{{ issue.mood|default:'Neutral' }}">
+                {{ issue.mood|default:"Neutral" }}
+              </span>
+            </td>
+
+
+            <td>
+              <span class="status {{ issue.status }}">{{ issue.status }}</span>
+            </td>
+            <td>
+              <a href="{% url 'dashboard:authority_issue_detail' issue.id %}" class="view-btn">
+                View
+              </a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5">No issues reported yet.</td>
+          </tr>
+          {% endfor %}
+        </table>
+      </div>
+      <br><br>
+  </div>
+</body>
+
+</html>

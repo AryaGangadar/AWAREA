@@ -1,0 +1,23 @@
+{% extends "dashboard/admin/base.html" %}
+
+{% block content %}
+<h1 class="page-title">System Overview</h1>
+
+<div class="stats-row">
+  <div class="stat-card users">
+    <h3>Users</h3>
+    <p>{{ total_users }}</p>
+  </div>
+
+  <div class="stat-card issues">
+    <h3>Total Issues</h3>
+    <p>{{ total_issues }}</p>
+  </div>
+
+  <div class="stat-card pending">
+    <h3>Pending</h3>
+    <p>{{ pending_issues }}</p>
+  </div>
+</div>
+
+{% endblock %}

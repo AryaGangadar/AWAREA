@@ -1,0 +1,451 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Awarea – Citizen Dashboard</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Raleway:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    /* ----------- GLOBAL ----------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Raleway", sans-serif;
+  background: url('{% static "dashboard/cityadmin.png" %}') center/cover no-repeat;  
+  color: #f3f0ff;
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+h2, h4, h5 {
+  font-family: "Playfair Display", serif;
+}
+
+/* ----------- SIDEBAR ----------- */
+.sidebar {
+  width: 260px;
+  background: #1b1529;
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  border-right: 1px solid rgba(255,255,255,0.12);
+}
+
+.sidebar .brand h2 {
+  font-size: 22px;
+  color: #eae4ff;
+  text-align: center;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.menu a {
+  text-decoration: none;
+  color: #cfc8e8;
+  padding: 10px 15px;
+  border-radius: 8px;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: 0.25s;
+  position: relative;
+}
+
+.menu a .dot {
+  width: 6px;
+  height: 6px;
+  background: #a18aff;
+  border-radius: 50%;
+  opacity: 0.5;
+}
+
+.menu a:hover {
+  background: rgba(255,255,255,0.06);
+  color: #fff;
+}
+
+.menu a.active {
+  background: #6f57ff;
+  color: white;
+}
+
+.menu a.active .dot {
+  opacity: 1;
+}
+
+/* ----------- MAIN AREA ----------- */
+.main {
+  flex: 1;
+  padding: 30px;
+  overflow-y: auto;
+}
+
+/* ----------- HEADER ----------- */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.header h3 {
+  font-size: 22px;
+}
+
+.profile {
+  font-size: 14px;
+  color: #cfc8e8;
+}
+
+/* ----------- CONTENT SECTIONS ----------- */
+.content {
+  display: none;
+}
+
+.content.active {
+  display: block;
+}
+
+/* ----------- CARDS ----------- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.card {
+  background: #1e1830;
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 0 20px rgba(255,255,255,0.05);
+  transition: 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+}
+
+.card h5 {
+  font-size: 15px;
+  color: #cfc8e8;
+}
+
+.card .num {
+  font-size: 32px;
+  margin: 8px 0;
+  font-weight: 600;
+  color: #e8e3ff;
+}
+
+.muted {
+  font-size: 12px;
+  color: rgba(255,255,255,0.55);
+}
+
+/* ----------- PANEL BOX ----------- */
+.panel {
+  background: #1b1529;
+  padding: 25px;
+  border-radius: 14px;
+  margin-bottom: 30px;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 0 25px rgba(0,0,0,0.25);
+}
+
+/* ----------- TABLES ----------- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+table th, table td {
+  padding: 12px 10px;
+  text-align: left;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+
+table th {
+  font-size: 14px;
+  color: #baaee6;
+  text-transform: uppercase;
+}
+
+table td {
+  font-size: 14px;
+}
+
+/* ----------- FORMS ----------- */
+.report-form .row {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 12px 14px;
+  background: #2a233d;
+  border: none;
+  border-radius: 10px;
+  color: #f5f2ff;
+  outline: none;
+  font-size: 14px;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: rgba(255,255,255,0.45);
+}
+
+/* ----------- BUTTONS ----------- */
+.btn {
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: none;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.btn.primary {
+  background: #7f68ff;
+  color: white;
+}
+
+.btn.primary:hover {
+  background: #9a85ff;
+}
+
+.btn.ghost {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.25);
+  color: #eae8ff;
+}
+
+.btn.ghost:hover {
+  background: rgba(255,255,255,0.08);
+}
+
+/* ----------- SCROLLBAR ----------- */
+main::-webkit-scrollbar {
+  width: 8px;
+}
+
+main::-webkit-scrollbar-thumb {
+  background: #6f57ff;
+  border-radius: 10px;
+}
+
+  </style>
+</head>
+
+<body>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <h2>Awarea – Citizen Portal</h2>
+    </div>
+
+    <nav class="menu">
+      <a href="#dashboard" class="active"><span class="dot"></span>Dashboard</a>
+      <a href="#report"><span class="dot"></span>Report Issue</a>
+      <a href="#myreports"><span class="dot"></span>My Reports</a>
+      <a href="#profile"><span class="dot"></span>Profile</a>
+      <a href="#settings"><span class="dot"></span>Settings</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+
+    <header class="header">
+      <h3>Welcome, Citizen</h3>
+      <div class="profile">
+        Logged in — <span style="opacity:.9">Logout</span>
+      </div>
+    </header>
+
+    <!-- ---------------- DASHBOARD ---------------- -->
+    <section id="dashboard" class="content active">
+      <h4>Overview</h4>
+
+      <div class="cards">
+        <div class="card">
+          <h5>Total Reports Filed</h5>
+          <p class="num">---</p>
+          <div class="muted">Your all-time reports</div>
+        </div>
+
+        <div class="card">
+          <h5>Pending</h5>
+          <p class="num">---</p>
+          <div class="muted">Waiting for action</div>
+        </div>
+
+        <div class="card">
+          <h5>In Progress</h5>
+          <p class="num">---</p>
+          <div class="muted">Being handled</div>
+        </div>
+
+        <div class="card">
+          <h5>Resolved</h5>
+          <p class="num">---</p>
+          <div class="muted">Successfully closed</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <strong style="color:#efeaff;">Recent Issues You Reported</strong>
+
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Issue</th>
+              <th>Location</th>
+              <th>Status</th>
+              <th>Updated</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr><td>---</td><td>---</td><td>---</td><td>---</td><td>---</td></tr>
+            <tr><td>---</td><td>---</td><td>---</td><td>---</td><td>---</td></tr>
+            <tr><td>---</td><td>---</td><td>---</td><td>---</td><td>---</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ---------------- REPORT ISSUE ---------------- -->
+    <section id="report" class="content">
+      <h4>Report an Issue</h4>
+
+      <div class="panel">
+        <form class="report-form">
+          <div class="row">
+            <input type="text" placeholder="Issue Title">
+            <input type="text" placeholder="Location">
+          </div>
+
+          <textarea placeholder="Describe the issue..." rows="4"></textarea>
+
+          <div class="row">
+            <input type="file">
+            <button class="btn primary">Submit Report</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ---------------- MY REPORTS ---------------- -->
+    <section id="myreports" class="content">
+      <h4>My Reports</h4>
+
+      <div class="panel">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Issue</th>
+              <th>Status</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr>
+              <td>---</td>
+              <td>---</td>
+              <td>---</td>
+              <td><button class="btn ghost">View</button></td>
+            </tr>
+
+            <tr>
+              <td>---</td>
+              <td>---</td>
+              <td>---</td>
+              <td><button class="btn ghost">View</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ---------------- PROFILE ---------------- -->
+    <section id="profile" class="content">
+      <h4>Your Profile</h4>
+
+      <div class="panel">
+        <strong style="color:#efeaff;">Personal Details</strong>
+        <p class="muted">Update your information.</p>
+
+        <div class="row">
+          <input type="text" placeholder="Your Name" value="John Doe">
+          <input type="text" placeholder="Mobile" value="+91 98456 12345">
+        </div>
+
+        <button class="btn primary">Save Changes</button>
+      </div>
+    </section>
+
+    <!-- ---------------- SETTINGS ---------------- -->
+    <section id="settings" class="content">
+      <h4>Settings</h4>
+
+      <div class="panel">
+        <p class="muted">Manage your preferences.</p>
+
+        <label><input type="checkbox" checked> Email updates</label><br>
+        <label><input type="checkbox"> SMS updates</label><br>
+
+        <button class="btn primary" style="margin-top:10px;">Save</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Sidebar navigation
+    const menuLinks = document.querySelectorAll('.menu a');
+    const contents = document.querySelectorAll('.content');
+
+    function activate(hash) {
+      menuLinks.forEach(a => a.classList.remove('active'));
+      contents.forEach(c => c.classList.remove('active'));
+
+      const link = document.querySelector(`a[href="${hash}"]`);
+      if (link) link.classList.add('active');
+
+      const target = document.querySelector(hash);
+      if (target) target.classList.add('active');
+    }
+
+    menuLinks.forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        let hash = link.getAttribute('href');
+        activate(hash);
+      });
+    });
+
+    activate('#dashboard');
+  </script>
+
+</body>
+</html>

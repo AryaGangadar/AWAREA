@@ -1,0 +1,130 @@
+{% if tracked_issues %}
+  {% for issue in tracked_issues %}
+
+    <div class="track-card">
+
+      <div class="track-top">
+        <div class="left">
+          <p class="row"><span class="icon">🆔</span> <b>Report ID:</b> {{ issue.report_id }}</p>
+          <p class="row"><span class="icon">📍</span> <b>Location:</b> {{ issue.location }}</p>
+        </div>
+
+        <div class="right">
+          <span class="status-badge
+            {% if issue.status == 'Pending' %}pending{% else %}resolved{% endif %}
+          ">
+            {{ issue.status }}
+          </span>
+        </div>
+      </div>
+
+      <div class="track-issue">
+        <p class="row"><span class="icon">📝</span> <b>Reported Issue:</b></p>
+        <p class="desc">{{ issue.description }}</p>
+      </div>
+
+      <div class="ai-box">
+        <p class="row"><span class="icon">🎭</span> <b>Title:</b> {{ issue.title }}</p>
+        <p class="row"><span class="icon">🏢</span> <b>Department:</b> {{ issue.ai_department }}</p>
+        <p class="row"><span class="icon">⚡</span> <b>Priority:</b> {{ issue.ai_priority }}</p>
+        <p class="row"><span class="icon">🧠</span> <b>Analysis:</b> {{ issue.explanation }}</p>
+
+        <p class="row"><span class="icon">📄</span> <b>Formal Complaint:</b>
+          {% if issue.ai_formal_complaint %}{{ issue.ai_formal_complaint }}{% else %}Not generated{% endif %}
+        </p>
+
+        <p class="row"><span class="icon">✅</span> <b>Action Plan:</b>
+          {% if issue.ai_action_plan %}{{ issue.ai_action_plan }}{% else %}Not generated{% endif %}
+        </p>
+
+        <p class="row"><span class="icon">🙂</span> <b>Mood Detected:</b> {{ issue.mood }}</p>
+      </div>
+
+      <div class="track-actions">
+        <a class="view-btn" href="{% url 'issue_detail' issue.id %}">View Full Details</a>
+      </div>
+
+    </div>
+
+  {% endfor %}
+{% else %}
+  <div class="track-card">
+    <p style="margin:0;">❌ No issue found for this Report ID.</p>
+  </div>
+{% endif %}
+
+<style>
+.track-card{
+  margin-top: 20px;
+  padding: 22px;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.06);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.35);
+  color: white;
+}
+
+.track-top{
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.row{
+  margin: 8px 0;
+  opacity: 0.95;
+}
+
+.icon{
+  display:inline-block;
+  width: 26px;
+}
+
+.desc{
+  margin: 8px 0 0;
+  opacity: 0.9;
+}
+
+.status-badge{
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.status-badge.pending{
+  background: #f59e0b;
+  color: black;
+}
+
+.status-badge.resolved{
+  background: #22c55e;
+  color: black;
+}
+
+.ai-box{
+  margin-top: 16px;
+  padding: 18px;
+  border-radius: 14px;
+  background: rgba(168, 85, 247, 0.12);
+  border: 1px solid rgba(168, 85, 247, 0.25);
+}
+
+.track-actions{
+  margin-top: 16px;
+}
+
+.view-btn{
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 999px;
+  text-decoration: none;
+  color: white;
+  background: linear-gradient(135deg, #a855f7, #7c3aed);
+  font-weight: 600;
+}
+
+.view-btn:hover{
+  transform: scale(1.03);
+}
+</style>

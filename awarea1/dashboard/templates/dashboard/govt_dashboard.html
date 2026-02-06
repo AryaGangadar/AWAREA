@@ -1,0 +1,597 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Awarea – Government Portal</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Raleway:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+        /* ---------- Reset & Globals ---------- */
+    * { box-sizing: border-box; }
+    html,body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: 'Raleway', sans-serif;
+      display: flex;
+      color: #fff;
+      /* Background image - local file path provided */
+      background: url('{% static "dashboard/cityadmin.png" %}') no-repeat center center/cover;
+    }
+
+    /* dark overlay so content reads well over background */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(8,6,20,0.72), rgba(14,5,29,0.78));
+      z-index: 0;
+    }
+
+    h1,h2,h3,h4,h5 { font-family: 'Playfair Display', serif; margin: 0; }
+
+    /* ---------- SIDEBAR ---------- */
+    .sidebar {
+      width: 240px;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 5;
+
+      display: flex;
+      flex-direction: column;
+      padding: 28px 14px;
+
+      /* tuned neon gradient */
+      background: linear-gradient(180deg, rgba(28,8,48,0.98) 0%, rgba(48,12,92,0.92) 60%, rgba(26,5,60,0.94) 100%);
+
+      border-right: 1px solid rgba(255,255,255,0.03);
+      box-shadow: 0 10px 30px rgba(10,6,30,0.65), inset 0 1px 0 rgba(255,255,255,0.02);
+      backdrop-filter: blur(6px);
+    }
+
+    .sidebar .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-left: 10px;
+      margin-bottom: 18px;
+    }
+
+    .sidebar .brand h2 {
+      font-size: 18px;
+      letter-spacing: 0.2px;
+      color: #fff;
+    }
+
+    nav.menu {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 6px;
+      padding-left: 6px;
+      overflow: auto;
+    }
+
+    .menu a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      margin: 4px 8px;
+      color: #e9e4ff;
+      text-decoration: none;
+      border-radius: 10px;
+      font-size: 15px;
+      transition: transform 220ms ease, box-shadow 220ms ease, background 220ms ease;
+      position: relative;
+    }
+
+    .menu a .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      flex: 0 0 auto;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.03);
+    }
+
+    .menu a:hover {
+      transform: translateX(6px);
+      background: linear-gradient(90deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+
+    .menu a.active {
+      transform: translateX(6px);
+      background: linear-gradient(90deg, rgba(179,123,255,0.14), rgba(124,80,230,0.08));
+      color: #fff;
+      box-shadow: 0 12px 36px rgba(88,36,180,0.28);
+      border-left: 4px solid rgba(179,123,255,0.9);
+    }
+
+    /* ---------- MAIN ---------- */
+    .main {
+      margin-left: 240px;           /* matches sidebar width */
+      width: calc(100% - 240px);
+      min-height: 100vh;
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* header */
+    .header {
+      background: rgba(12,6,24,0.65);
+      padding: 20px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.02);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+      backdrop-filter: blur(4px);
+    }
+
+    .header h3 {
+      color: #f1eefc;
+      font-size: 18px;
+      margin: 0;
+    }
+    .header .profile {
+      color: #cfc7ff;
+      font-size: 14px;
+      opacity: 0.95;
+    }
+
+    /* content area */
+    .content {
+      padding: 28px 34px;
+      color: #fff;
+      display: none; /* toggled by script */
+    }
+
+    .content.active {
+      display: block;
+    }
+
+    .content h4 {
+      font-size: 28px;
+      margin-bottom: 18px;
+      color: #f6f2ff;
+    }
+
+    /* cards */
+    .cards {
+      display: flex;
+      gap: 26px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .card {
+      flex: 1 1 220px;
+      background: linear-gradient(180deg, rgba(26,12,54,0.68), rgba(20,8,46,0.62));
+      padding: 24px;
+      border-radius: 12px;
+      text-align: center;
+      transition: transform 260ms ease, box-shadow 260ms ease;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.45);
+      border: 1px solid rgba(255,255,255,0.02);
+      backdrop-filter: blur(4px);
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 18px 50px rgba(0,0,0,0.6);
+    }
+
+    .card h5 {
+      margin: 0 0 8px 0;
+      color: #dcd6ff;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .card .num {
+      font-family: 'Playfair Display', serif;
+      font-size: 44px;
+      color: #fff;
+      margin: 0;
+    }
+
+    /* panels/tables (match admin style exactly) */
+    .panel {
+      margin-top: 14px;
+      background: linear-gradient(180deg, rgba(14,8,30,0.48), rgba(18,10,36,0.52));
+      padding: 18px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      color: #f6f1ff;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 12px 10px;
+      font-size: 14px;
+      color: #efeaff;
+      background: rgba(255,255,255,0.02);
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+
+    tbody td {
+      padding: 12px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      color: #e9e2ff;
+      font-size: 14px;
+    }
+
+    tbody tr:hover td {
+      background: linear-gradient(90deg, rgba(104,58,205,0.12), rgba(68,32,140,0.06));
+      color: #fff;
+    }
+
+    /* forms & small inputs */
+    .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+    .field { flex:1; min-width:160px; }
+    input[type="text"], input[type="search"], select, textarea {
+      width:100%; padding:8px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.02); color: #fff; outline:none;
+    }
+    textarea { min-height:90px; resize:vertical; }
+
+    /* buttons */
+    .btn {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: filter 180ms ease, transform 180ms ease;
+    }
+
+    .btn.primary {
+      background: linear-gradient(90deg, #6a40b3, #8f5cf0);
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(106,64,179,0.22);
+    }
+
+    .btn.ghost {
+      background: transparent;
+      color: #e8dfff;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .btn.warn { background: linear-gradient(90deg,#f38b4a,#ffb86b); color: #111; }
+    .btn.danger { background: linear-gradient(90deg,#ff6b6b,#ff9b9b); color:#111; }
+
+    .btn:hover { transform: translateY(-3px); filter: brightness(1.03); }
+
+    /* small helpers */
+    .muted { color: #cfc7ff; font-size:13px; opacity:0.9; }
+
+    /* responsive tweaks */
+    @media (max-width: 1000px) {
+      .sidebar { width: 200px; }
+      .main { margin-left: 200px; width: calc(100% - 200px); }
+    }
+    @media (max-width: 740px) {
+      .sidebar { display:none; position:relative; width:100%; height:auto; }
+      .main { margin-left: 0; width:100%; }
+      .cards { gap:12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar" aria-label="Sidebar navigation">
+    <div class="brand">
+      <h2>Awarea – Government Portal</h2>
+    </div>
+
+    <nav class="menu" aria-label="Main menu">
+      <a href="#dashboard" class="active"><span class="dot"></span>Dashboard</a>
+      <a href="#departments"><span class="dot"></span>Manage Departments</a>
+      <a href="#reports"><span class="dot"></span>Reports</a>
+      <a href="#actions"><span class="dot"></span>Actions Taken</a>
+      <a href="#settings"><span class="dot"></span>Settings</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <header class="header">
+      <h3>Awarea – Government Portal</h3>
+      <div class="profile">Officer — <span style="opacity:.9">Logout</span></div>
+    </header>
+
+    <!-- ---------------- DASHBOARD ---------------- -->
+    <section id="dashboard" class="content active">
+      <h4>Overview</h4>
+
+      <div class="cards" role="list">
+        <div class="card" role="listitem">
+          <h5>New Reports</h5>
+          <p class="num">42</p>
+          <div class="muted">Last 24 hours</div>
+        </div>
+
+        <div class="card" role="listitem">
+          <h5>Assigned</h5>
+          <p class="num">19</p>
+          <div class="muted">In progress</div>
+        </div>
+
+        <div class="card" role="listitem">
+          <h5>Completed</h5>
+          <p class="num">107</p>
+          <div class="muted">This month</div>
+        </div>
+
+        <div class="card" role="listitem">
+          <h5>Avg Response (hrs)</h5>
+          <p class="num">12</p>
+          <div class="muted">City average</div>
+        </div>
+      </div>
+
+      <div class="panel" id="recent-reports">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px;">
+          <strong style="color:#efeaff;">Recent Reports</strong>
+          <div>
+            <button class="btn ghost" style="margin-right:8px;">Filter</button>
+            <button class="btn primary">Export CSV</button>
+          </div>
+        </div>
+
+        <table aria-label="Recent reports table">
+          <thead>
+            <tr>
+              <th>Report ID</th>
+              <th>Issue</th>
+              <th>Location</th>
+              <th>Status</th>
+              <th>Assigned To</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr><td>R209</td><td>Potholes - Main St</td><td>Ward 4</td><td>Pending</td><td>—</td></tr>
+            <tr><td>R210</td><td>Street light outage</td><td>Market road</td><td>Assigned</td><td>Team B</td></tr>
+            <tr><td>R211</td><td>Overflowing drain</td><td>Riverside</td><td>Completed</td><td>Team C</td></tr>
+            <tr><td>R212</td><td>Garbage collection</td><td>North Park</td><td>Assigned</td><td>Team A</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ---------------- MANAGE DEPARTMENTS ---------------- -->
+    <section id="departments" class="content">
+      <h4>Manage Departments</h4>
+
+      <div class="panel" style="margin-bottom:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px;">
+          <strong style="color:#efeaff;">Departments</strong>
+          <div>
+            <button class="btn ghost" onclick="showNewDept()">Add Department</button>
+            <button class="btn primary" onclick="exportDepartments()">Export</button>
+          </div>
+        </div>
+
+        <table aria-label="Departments table">
+          <thead>
+            <tr>
+              <th>Dept ID</th>
+              <th>Name</th>
+              <th>Officer-in-Charge</th>
+              <th>Contact</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr><td>D01</td><td>Roads & Infrastructure</td><td>Rajesh K.</td><td>+91 98765 43210</td>
+              <td><button class="btn ghost">Edit</button> <button class="btn danger">Remove</button></td></tr>
+
+            <tr><td>D02</td><td>Sanitation</td><td>Priya S.</td><td>+91 98700 12345</td>
+              <td><button class="btn ghost">Edit</button> <button class="btn danger">Remove</button></td></tr>
+
+            <tr><td>D03</td><td>Electrical Services</td><td>Arun T.</td><td>+91 98111 22233</td>
+              <td><button class="btn ghost">Edit</button> <button class="btn danger">Remove</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- hidden new department form -->
+      <div id="new-dept-form" class="panel" style="display:none;">
+        <h5 style="color:#efeaff; margin-bottom:8px;">New Department</h5>
+        <div class="row" style="margin-bottom:10px;">
+          <div class="field"><input type="text" id="dept-name" placeholder="Department Name"></div>
+          <div class="field"><input type="text" id="dept-officer" placeholder="Officer-in-Charge"></div>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <div class="field"><input type="text" id="dept-contact" placeholder="Contact number"></div>
+          <div class="field"><input type="text" id="dept-id" placeholder="Department ID"></div>
+        </div>
+        <div style="text-align:right;">
+          <button class="btn ghost" onclick="hideNewDept()">Cancel</button>
+          <button class="btn primary" onclick="addDept()">Add Department</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------- REPORTS ---------------- -->
+    <section id="reports" class="content">
+      <h4>Reports</h4>
+
+      <div class="panel" style="margin-bottom:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px;">
+          <strong style="color:#efeaff;">Incoming Reports</strong>
+          <div>
+            <input type="search" id="report-search" placeholder="Search reports..." style="padding:8px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.04); background:rgba(255,255,255,0.02); color:#fff;">
+            <button class="btn primary" style="margin-left:8px;">Search</button>
+          </div>
+        </div>
+
+        <table aria-label="Incoming reports table">
+          <thead>
+            <tr>
+              <th>Report ID</th>
+              <th>Citizen</th>
+              <th>Issue Type</th>
+              <th>Location</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr>
+              <td>R300</td><td>Leena M.</td><td>Pothole</td><td>2nd Cross</td><td>Pending</td>
+              <td><button class="btn ghost">View</button> <button class="btn primary">Forward</button></td>
+            </tr>
+            <tr>
+              <td>R301</td><td>Suresh P.</td><td>Street Light</td><td>Old Market</td><td>Assigned</td>
+              <td><button class="btn ghost">View</button> <button class="btn primary">Forward</button></td>
+            </tr>
+            <tr>
+              <td>R302</td><td>Amala R.</td><td>Drainage</td><td>Riverside</td><td>Pending</td>
+              <td><button class="btn ghost">View</button> <button class="btn primary">Forward</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ---------------- ACTIONS TAKEN ---------------- -->
+    <section id="actions" class="content">
+      <h4>Actions Taken</h4>
+
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px;">
+          <strong style="color:#efeaff;">Activity Log</strong>
+          <div>
+            <button class="btn ghost">Filter</button>
+            <button class="btn primary">Export</button>
+          </div>
+        </div>
+
+        <table aria-label="Actions log table">
+          <thead>
+            <tr>
+              <th>Action ID</th>
+              <th>Report ID</th>
+              <th>Department</th>
+              <th>Summary</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr><td>A501</td><td>R210</td><td>Electrical Services</td><td>Replaced bulb on market road</td><td>Completed</td></tr>
+            <tr><td>A502</td><td>R209</td><td>Roads & Infrastructure</td><td>Temporary patch applied</td><td>Assigned</td></tr>
+            <tr><td>A503</td><td>R212</td><td>Sanitation</td><td>Garbage removed</td><td>Completed</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ---------------- SETTINGS ---------------- -->
+    <section id="settings" class="content">
+      <h4>Settings</h4>
+
+      <div class="panel">
+        <div style="display:flex; gap:18px; flex-wrap:wrap; margin-bottom:14px;">
+          <div style="flex:1; min-width:220px;">
+            <strong style="color:#efeaff;">Portal Info</strong>
+            <p class="muted" style="margin-top:8px;">Update portal title and contact info shown to citizens.</p>
+            <div style="margin-top:10px;">
+              <input type="text" placeholder="Portal Title" value="Awarea – Government Portal">
+            </div>
+            <div style="margin-top:10px;">
+              <input type="text" placeholder="Contact Email" value="gov@example.com">
+            </div>
+          </div>
+
+          <div style="flex:1; min-width:220px;">
+            <strong style="color:#efeaff;">Notifications</strong>
+            <p class="muted" style="margin-top:8px;">Manage notification preferences for departments.</p>
+            <div style="margin-top:10px;">
+              <label><input type="checkbox" checked> Email notifications</label><br>
+              <label><input type="checkbox" checked> SMS alerts</label><br>
+              <label><input type="checkbox"> Auto-assign to nearest team</label>
+            </div>
+          </div>
+
+          <div style="flex:1; min-width:220px;">
+            <strong style="color:#efeaff;">Security</strong>
+            <p class="muted" style="margin-top:8px;">Manage access & roles for portal users.</p>
+            <div style="margin-top:10px;">
+              <button class="btn ghost">Manage Roles</button>
+              <button class="btn primary" style="margin-left:8px;">Save Settings</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Tab navigation (sidebar)
+    const menuLinks = document.querySelectorAll('.menu a');
+    const contents = document.querySelectorAll('.content');
+
+    function activateSection(hash) {
+      // remove active
+      menuLinks.forEach(a => a.classList.remove('active'));
+      contents.forEach(c => c.classList.remove('active'));
+
+      // find link and content
+      const link = document.querySelector(`.menu a[href="${hash}"]`);
+      if (link) link.classList.add('active');
+
+      const target = document.querySelector(hash);
+      if (target) target.classList.add('active');
+    }
+
+    menuLinks.forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        const href = link.getAttribute('href');
+        activateSection(href);
+        history.replaceState(null, '', href); // update URL hash
+      });
+    });
+
+    // default to dashboard or current hash
+    const startHash = location.hash || '#dashboard';
+    activateSection(startHash);
+
+    // small helpers for Manage Departments actions
+    function showNewDept() {
+      document.getElementById('new-dept-form').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function hideNewDept() {
+      document.getElementById('new-dept-form').style.display = 'none';
+    }
+    function addDept() {
+      alert('New department added (sample). Implement backend to persist.');
+      hideNewDept();
+    }
+    function exportDepartments() {
+      alert('Export departments (sample). Implement backend to generate CSV.');
+    }
+  </script>
+</body>
+</html>

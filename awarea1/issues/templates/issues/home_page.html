@@ -1,0 +1,1366 @@
+{% load static %}
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Awarea | Report Local Issues</title>
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+      font-family: 'Raleway', sans-serif;
+    }
+
+    body::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* ===== AI MOOD BADGES ===== */
+    .mood-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-left: 10px;
+    }
+
+    .mood-urgent {
+      background: rgba(255, 0, 0, 0.15);
+      color: #ff4d4d;
+    }
+
+    .mood-angry {
+      background: rgba(255, 165, 0, 0.15);
+      color: #ff9800;
+    }
+
+    .mood-sad {
+      background: rgba(30, 144, 255, 0.15);
+      color: #4dabf7;
+    }
+
+    .mood-positive {
+      background: rgba(0, 200, 83, 0.15);
+      color: #2ecc71;
+    }
+
+    .mood-neutral {
+      background: rgba(255, 255, 255, 0.15);
+      color: #d1d5db;
+    }
+
+    /* ---------- HEADER ---------- */
+    .header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 15px 50px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1000;
+      background: rgba(10, 8, 18, 0.3);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: #f8f5ff;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .nav-btn {
+      text-decoration: none;
+      color: #fff;
+      padding: 10px 22px;
+      border-radius: 25px;
+      background: linear-gradient(135deg, #a855f7, #7c3aed);
+      transition: 0.3s;
+      cursor: pointer;
+      border: none;
+      font-size: 16px;
+    }
+
+    .nav-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .dropbtn {
+      background: transparent;
+      border: none;
+      color: white;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .dropdown-content {
+      display: none;
+      position: absolute;
+      background: rgba(30, 20, 60, 0.95);
+      min-width: 160px;
+      border-radius: 8px;
+      padding: 10px 0;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+      z-index: 10;
+    }
+
+    .dropdown-content a {
+      color: white;
+      padding: 10px 18px;
+      display: block;
+      text-decoration: none;
+    }
+
+    .dropdown-content a:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .dropdown:hover .dropdown-content {
+      display: block;
+    }
+
+    /* ---------- HERO SECTION ---------- */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: white;
+      background-image: url('{% static "issues/city2.png" %}');
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      animation: zoomEffect 12s infinite alternate ease-in-out;
+      transform-origin: center;
+      padding: 0 20px;
+    }
+
+    @keyframes zoomEffect {
+      from {
+        transform: scale(1);
+      }
+
+      to {
+        transform: scale(1.07);
+      }
+    }
+
+    .hero h1 {
+      /*font-family: 'Playfair Display', serif;*/
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      margin-bottom: 1rem;
+    }
+
+    .hero p {
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      margin-bottom: 2rem;
+    }
+
+    .hero button {
+      background-color: transparent;
+      border: 2px solid white;
+      padding: 12px 30px;
+      border-radius: 50px;
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .hero button:hover {
+      background-color: white;
+      color: #333;
+    }
+
+    /* ---------- FEATURES ---------- */
+    /* ===== FEATURES GRID ===== */
+    .features-section {
+      background: radial-gradient(circle at top, #120b22, #0b0615);
+      padding: 100px 40px;
+    }
+
+    .features-grid {
+      max-width: 1300px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 40px;
+    }
+
+    /* CARD */
+    .feature-card {
+      border-radius: 26px;
+      overflow: hidden;
+      /* 🔥 THIS IS THE MAIN FIX */
+      background: #1a0f2e;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+      transition: 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-6px) scale(1.01);
+    }
+
+    /* IMAGE */
+    .feature-card img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* TEXT AREA */
+    .feature-content {
+      padding: 26px;
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      color: white;
+      flex: 1;
+      /* 🔥 forces equal height */
+    }
+
+    .feature-content h3 {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .feature-content p {
+      font-size: 15px;
+      opacity: 0.95;
+      line-height: 1.5;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 992px) {
+      .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ---------- REPORT & TRACK ---------- */
+    /* ===== GLASS PANEL COMMON ===== */
+    .glass-section {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #120b22, #0b0615);
+      padding: 80px 20px;
+    }
+
+    .glass-card {
+      width: 820px;
+      max-width: 95%;
+      border-radius: 40px;
+      padding: 50px;
+      color: #f3e8ff;
+      backdrop-filter: blur(25px);
+      background: linear-gradient(145deg,
+          rgba(80, 0, 140, 0.35),
+          rgba(30, 0, 60, 0.65));
+      box-shadow:
+        0 0 60px rgba(168, 85, 247, 0.25),
+        inset 0 0 30px rgba(255, 255, 255, 0.03);
+    }
+
+    /* Title */
+    .glass-card h2 {
+      font-size: 2.4rem;
+      margin-bottom: 35px;
+      color: #e9d5ff;
+    }
+
+    /* Inputs */
+    .glass-input,
+    .glass-textarea {
+      width: 100%;
+      padding: 18px 24px;
+      border-radius: 35px;
+      border: none;
+      outline: none;
+      margin-bottom: 22px;
+      color: white;
+      font-size: 15px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-textarea {
+      min-height: 140px;
+      resize: none;
+      border-radius: 28px;
+    }
+
+    /* File Upload */
+    .file-row {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 18px 24px;
+      border-radius: 35px;
+      margin-bottom: 25px;
+    }
+
+    .file-btn {
+      padding: 10px 22px;
+      border-radius: 25px;
+      background: rgba(168, 85, 247, 0.25);
+      cursor: pointer;
+    }
+
+    /* Button */
+    .glow-btn {
+      margin-top: 20px;
+      padding: 15px 40px;
+      border-radius: 40px;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      color: white;
+      background: linear-gradient(135deg, #a855f7, #7c3aed);
+      box-shadow: 0 0 25px rgba(168, 85, 247, 0.6);
+      transition: 0.3s;
+    }
+
+    .glow-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 40px rgba(168, 85, 247, 0.9);
+    }
+
+    .glass-select {
+      width: 100%;
+      padding: 18px 24px;
+      border-radius: 35px;
+      border: none;
+      outline: none;
+      margin-bottom: 22px;
+      font-size: 15px;
+      cursor: pointer;
+
+      background: rgba(255, 255, 255, 0.08);
+      color: #f5e9ff;
+
+      /* IMPORTANT */
+      color-scheme: dark;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+
+      /*   background-image: url("data:image/svg+xml;utf8,
+<svg fill='white'height='20'viewBox='0 0 24 24'width='20'
+          xmlns='http://www.w3.org/2000/svg'> <path d='M7 10l5 5 5-5z'/> </svg>");
+background-repeat: no-repeat;
+          background-position: right 18px center;*/
+    }
+
+
+    .glass-select option {
+      background-color: #1a082f;
+      /* deep purple */
+      color: #f5e9ff;
+    }
+
+    .glass-select option:hover,
+    .glass-select option:checked {
+      background-color: #7c3aed;
+      /* bright purple highlight */
+      color: white;
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: 8px;
+      color: #d8b4fe;
+      font-size: 14px;
+    }
+
+    .report-section,
+    .track-section {
+      background: linear-gradient(135deg, #0a001a, #16002e);
+      padding: 100px 50px;
+      color: aliceblue;
+    }
+
+    .issue-line {
+      margin-top: 10px;
+      margin-bottom: 10px;
+      line-height: 1.7;
+    }
+
+    .report-container,
+    .track-container {
+      background: linear-gradient(145deg, rgba(60, 20, 90, 0.7), rgba(20, 10, 40, 0.8));
+      border-radius: 30px;
+      padding: 100px;
+      max-width: 800px;
+      margin: auto;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    .report-form textarea,
+    .report-form input,
+    .track-form input,
+    .para {
+      background: linear-gradient(145deg, rgba(28, 17, 45, 0.9), rgba(50, 35, 70, 0.9));
+      border-radius: 40px;
+      padding: 20px;
+      width: 100%;
+      margin-bottom: 20px;
+      color: aliceblue;
+      border: none;
+    }
+
+    .profile-menu {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .nav-avatar {
+      width: 52px;
+      /* ⬅ bigger */
+      height: 52px;
+      border-radius: 50%;
+      border: 3px solid #a855f7;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+
+    .nav-avatar:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 15px rgba(168, 85, 247, 0.8);
+    }
+
+    .profile-dropdown {
+      display: none;
+      position: absolute;
+      top: 45px;
+      right: 0;
+      background: rgba(30, 20, 60, 0.95);
+      border-radius: 10px;
+      min-width: 140px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .profile-dropdown a {
+      display: block;
+      padding: 10px 15px;
+      color: white;
+      text-decoration: none;
+    }
+
+    .profile-dropdown a:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .profile-menu:hover .profile-dropdown {
+      display: block;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    /* Globe button */
+    .lang-btn {
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: white;
+      transition: transform 0.2s ease;
+    }
+
+    .lang-btn:hover {
+      transform: scale(1.15);
+    }
+
+    /* Dropdown */
+    .lang-wrapper {
+      position: relative;
+    }
+
+    .lang-menu {
+      display: none;
+      position: absolute;
+      top: 40px;
+      left: 0;
+      background: rgba(30, 20, 60, 0.95);
+      width: 220px;
+      max-height: 320px;
+      overflow-y: auto;
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      z-index: 2000;
+    }
+
+    .lang-menu.show {
+      display: block;
+    }
+
+    .message-container {
+      position: fixed;
+      top: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3000;
+    }
+
+    .alert {
+      padding: 15px 30px;
+      border-radius: 25px;
+      font-size: 16px;
+      color: white;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      animation: slideDown 0.4s ease;
+    }
+
+    /* Success message */
+    .alert.success {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+    }
+
+    /* Error message (if any) */
+    .alert.error {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+    }
+
+    .issue-card {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 20px;
+      border-radius: 16px;
+      margin-top: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .issue-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .status {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 14px;
+    }
+
+    .status-pending {
+      background: #ffb703;
+      color: #000;
+    }
+
+    .status-resolved {
+      background: #4caf50;
+      color: #fff;
+    }
+
+    .ai-box {
+      margin-top: 15px;
+      padding: 15px;
+      background: rgba(138, 43, 226, 0.15);
+      border-left: 4px solid #a855f7;
+      border-radius: 10px;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-15px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+
+    .lang-menu button {
+      width: 100%;
+      background: none;
+      border: none;
+      color: white;
+      padding: 8px 12px;
+      text-align: left;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .lang-menu button:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .lang-label {
+      font-size: 14px;
+      margin-left: 6px;
+      opacity: 0.9;
+    }
+
+    .file-upload-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 15px 20px;
+      border-radius: 40px;
+    }
+
+    #custom-button {
+      background: linear-gradient(145deg, rgba(28, 17, 45, 0.9), rgba(50, 35, 70, 0.9));
+      padding: 10px 20px;
+      border-radius: 30px;
+      color: aliceblue;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    #file-chosen {
+      color: aliceblue;
+      opacity: 0.8;
+      font-size: 14px;
+    }
+
+    .submit-btn,
+    .track-btn {
+      cursor: pointer;
+      padding: 12px 25px;
+      border-radius: 30px;
+      border: none;
+      background: linear-gradient(135deg, #a855f7, #7c3aed);
+      color: white;
+      font-size: 1rem;
+      transition: 0.3s;
+    }
+
+    .submit-btn:hover,
+    .track-btn:hover {
+      transform: scale(1.05);
+    }
+
+    /* ---------- CREATOR SECTION ---------- */
+    .creator-section {
+      background: radial-gradient(circle at top, #120b22, #0b0615);
+      padding: 90px 20px;
+      text-align: center;
+    }
+
+    .creator-box {
+      max-width: 1100px;
+      margin: auto;
+      padding: 50px;
+      border-radius: 40px;
+      background: linear-gradient(145deg, rgba(28, 17, 45, 0.9), rgba(50, 35, 70, 0.9));
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+      color: aliceblue;
+    }
+
+    .creator-box h2 {
+      color: #c084fc;
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+    }
+
+    .creator-sub {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      margin-bottom: 40px;
+    }
+
+    .creator-card {
+      display: flex;
+      gap: 30px;
+      align-items: center;
+      justify-content: center;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 35px;
+      border-radius: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .creator-avatar {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #a855f7, #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      font-weight: bold;
+      color: white;
+      box-shadow: 0 10px 25px rgba(168, 85, 247, 0.5);
+    }
+
+    .creator-right h3 {
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+      color: #f8f5ff;
+    }
+
+    .creator-right p {
+      line-height: 1.7;
+      margin-bottom: 15px;
+      opacity: 0.9;
+    }
+
+    .creator-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .creator-tags span {
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 14px;
+      background: rgba(168, 85, 247, 0.18);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      color: white;
+    }
+
+    .creator-buttons {
+      margin-top: 25px;
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .creator-btn {
+      text-decoration: none;
+      padding: 12px 25px;
+      border-radius: 30px;
+      background: linear-gradient(135deg, #a855f7, #7c3aed);
+      color: white;
+      transition: 0.3s;
+      font-weight: 600;
+    }
+
+    .creator-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .shake {
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes shake {
+      0% {
+        transform: translateX(0);
+      }
+
+      25% {
+        transform: translateX(-6px);
+      }
+
+      50% {
+        transform: translateX(6px);
+      }
+
+      75% {
+        transform: translateX(-6px);
+      }
+
+      100% {
+        transform: translateX(0);
+      }
+    }
+
+    /* Force browser to respect dark UI */
+    .authority-select {
+      background-color: #111827;
+      /* dark bg */
+      color: #f9fafb;
+      /* light text */
+      border: 1px solid #374151;
+
+      /* 🔥 critical lines */
+      color-scheme: dark;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+    }
+
+    /* Dropdown list items */
+    .authority-select option {
+      background-color: #111827;
+      color: #f9fafb;
+    }
+
+    /* Selected / hover */
+    .authority-select option:checked,
+    .authority-select option:hover {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+
+    /* === Feedback Section === */
+
+    .feedback-wrapper {
+      display: flex;
+      justify-content: center;
+      margin: 80px 0;
+    }
+
+    .feedback-card {
+      width: 720px;
+      padding: 45px;
+      border-radius: 30px;
+
+      background: linear-gradient(145deg,
+          rgba(30, 20, 60, 0.92),
+          rgba(15, 10, 30, 0.92));
+
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+      color: #fff;
+    }
+
+    .feedback-card h2 {
+      font-size: 26px;
+      margin-bottom: 6px;
+    }
+
+    .feedback-card .subtitle {
+      color: #c084fc;
+      opacity: 0.9;
+      margin-bottom: 30px;
+    }
+
+
+    .feedback-card .form-group {
+      margin-bottom: 20px;
+    }
+
+    .feedback-card select,
+    .feedback-card input,
+    .feedback-card textarea {
+      width: 100%;
+      padding: 16px 20px;
+      border-radius: 28px;
+      border: none;
+      outline: none;
+
+      background: rgba(255, 255, 255, 0.06);
+      color: white;
+      font-size: 15px;
+
+      margin-bottom: 18px;
+    }
+
+    .feedback-card textarea {
+      min-height: 140px;
+      resize: none;
+    }
+
+    .feedback-card select option {
+      color: black;
+    }
+
+    .btn-primary {
+      margin-top: 10px;
+      padding: 14px 42px;
+      border-radius: 30px;
+      border: none;
+
+      background: linear-gradient(135deg, #a855f7, #7c3aed);
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+
+      box-shadow: 0 12px 35px rgba(168, 85, 247, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 45px rgba(168, 85, 247, 0.6);
+    }
+
+    .page-dark {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #120b22, #0b0615);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-alert {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      margin-bottom: 15px;
+      padding: 12px 20px;
+      border-radius: 20px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .login-alert.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .authority-container {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 18px 24px;
+      border-radius: 28px;
+      margin-bottom: 25px;
+      backdrop-filter: blur(8px);
+    }
+
+    .auth-label {
+      display: block;
+      font-size: 13px;
+      color: #c084fc;
+      margin-bottom: 8px;
+    }
+
+    .feedback-wrapper {
+      background: linear-gradient(135deg, #0a001a, #16002e);
+      padding: 100px 50px;
+      display: flex;
+      justify-content: center;
+      margin: 0;
+      /* remove 80px gap */
+    }
+
+    @keyframes fadeInOut {
+      0% {
+        opacity: 0;
+      }
+
+      15% {
+        opacity: 1;
+      }
+
+      85% {
+        opacity: 1;
+      }
+
+      100% {
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .creator-card {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+
+
+    @media (max-width: 768px) {
+      .header {
+        padding: 15px 20px;
+        flex-direction: column;
+        gap: 10px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .features-wrapper {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">Awarea</div>
+    </div>
+
+    <nav class="nav-links">
+      <a href="#cover" class="nav-btn">Home</a>
+      <a href="#report" class="nav-btn">Report</a>
+      <a href="#track" class="nav-btn">Track</a>
+      <a href="#feed" class="nav-btn">Feedback</a>
+      <a href="{% url 'signup' %}" class="nav-btn">Sign Up</a>
+
+      {% if user.is_authenticated %}
+
+      {% if user.is_superuser or user.is_staff or user.profile.role == 'admin' %}
+      <a href="{% url 'admin_dashboard' %}" class="nav-btn">Dashboard</a>
+      <a href="{% url 'logout' %}" class="nav-btn">Logout</a>
+      {% else %}
+      <div class="profile-menu">
+        {% if user.profile.avatar %}
+        <img src="{% static user.profile.avatar %}" class="nav-avatar" alt="Profile Avatar">
+        {% endif %}
+        <div class="profile-dropdown">
+          <a href="{% url 'profile' %}">My Profile</a>
+          <a href="{% url 'logout' %}">Logout</a>
+        </div>
+      </div>
+      {% endif %}
+
+      {% else %}
+      <div class="dropdown">
+        <button class="nav-btn dropbtn">Login ▼</button>
+        <div class="dropdown-content">
+          <a href="{% url 'user_login' %}">User Login</a>
+          <a href="{% url 'admin_login' %}">Admin Login</a>
+          <a href="{% url 'authority_login' %}">Authority Login</a>
+        </div>
+      </div>
+      {% endif %}
+    </nav>
+  </header>
+
+  {% if messages %}
+  <div class="message-container" id="messageBox">
+    {% for message in messages %}
+    <div class="alert {{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <section id="cover" class="hero">
+    <h1>Awarea</h1>
+    <p>Empowering citizens to report and resolve local issues.</p>
+    <button onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">
+      {% trans "Explore Features" %}
+    </button>
+  </section>
+  <section id="features" class="features-section">
+    <div class="features-grid">
+
+      <!-- CARD 1 -->
+      <div class="feature-card">
+        <img src="{% static 'features/ai.png' %}" alt="AI Detection">
+        <div class="feature-content">
+          <h3>AI-Powered Issue Detection</h3>
+          <p>Automatically detects department, priority and mood using AI.</p>
+        </div>
+      </div>
+
+      <!-- CARD 2 -->
+      <div class="feature-card">
+        <img src="{% static 'features/report.png' %}" alt="Reporting">
+        <div class="feature-content">
+          <h3>Smart Issue Reporting</h3>
+          <p>Report problems with description, location and images.</p>
+        </div>
+      </div>
+
+      <!-- CARD 3 -->
+      <div class="feature-card">
+        <img src="{% static 'features/track.png' %}" alt="Tracking">
+        <div class="feature-content">
+          <h3>Real-Time Tracking</h3>
+          <p>Check complaint progress instantly without refresh.</p>
+        </div>
+      </div>
+
+      <!-- CARD 4 -->
+      <div class="feature-card">
+        <img src="{% static 'features/dashboard.png' %}" alt="Dashboards">
+        <div class="feature-content">
+          <h3>Role-Based Dashboards</h3>
+          <p>Separate dashboards for Citizen, Authority and Admin.</p>
+        </div>
+      </div>
+
+      <!-- CARD 5 -->
+      <div class="feature-card">
+        <img src="{% static 'features/feedback.png' %}" alt="Feedback">
+        <div class="feature-content">
+          <h3>Feedback & Complaint System</h3>
+          <p>Users can submit feedback or complaints directly.</p>
+        </div>
+      </div>
+
+      <!-- CARD 6 -->
+      <div class="feature-card">
+        <img src="{% static 'features/security.png' %}" alt="Security">
+        <div class="feature-content">
+          <h3>Secure Access</h3>
+          <p>Only authorized users can manage data.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="report" class="glass-section">
+    <div class="glass-card">
+      <h1>Report an Issue</h1><br><br>
+
+      <form id="reportForm" method="POST" enctype="multipart/form-data" action="javascript:void(0);">
+        {% csrf_token %}
+
+        <textarea name="issue" placeholder="Describe your issue..." class="glass-textarea" required></textarea>
+        <input type="text" name="report_id" placeholder="Unique Report ID" class="glass-input" required>
+        <input type="text" name="location" placeholder="Enter issue location" class="glass-input" required>
+
+        <div class="file-upload-container">
+          <input type="file" id="real-file" name="img" class="glass-input" hidden>
+          <label id="custom-button" for="real-file">Upload Image</label>
+          <span id="file-chosen">No file chosen</span>
+        </div><br>
+
+        <div class="authority-container">
+          <span class="auth-label">Responsible Authority</span>
+
+          <select name="authority" class="glass-select" required>
+            <option value="" disabled selected hidden>Select Authority</option>
+            {% for authority in authorities %}
+            <option value="{{ authority.id }}">{{ authority.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+
+        <div class="login-alert">
+          You must be logged in to report an issue.
+        </div>
+
+        <button type="submit" class="glow-btn">Submit Report</button>
+    </div> <!-- CLOSED AUTH DIV -->
+    </form>
+
+    </div>
+  </section>
+
+  <section id="track" class="glass-section">
+    <div class="glass-card">
+
+      <h2>Track Reported Issues</h2><br>
+
+      <form id="trackForm" class="report-form" method="POST" action="{% url 'track_issue' %}" onsubmit="return false;">
+        {% csrf_token %}
+        <input type="text" name="report_id" placeholder="Enter your report ID..." class="glass-input" required>
+
+        <div class="login-alert track-alert">
+          You must be logged in to track issues.
+        </div>
+
+        <button type="button" id="trackBtn" class="glow-btn">Track Report</button>
+      </form>
+
+      <div id="trackResults"></div>
+
+    </div>
+  </section>
+
+  <section id="feed" class="glass-section">
+    {% if feedback_form %}
+    <div class="glass-card">
+      <h2>Feedback / Complaint</h2>
+
+      <form method="post" action="{% url 'submit_feedback' %}" id="feedbackForm">
+        {% csrf_token %}
+        <!--{{ feedback_form.message }}-->
+        <textarea class="glass-textarea" placeholder="Write your message..."></textarea>
+
+        <div class="login-alert">
+          You must be logged in to submit feedback.
+        </div>
+        <button type="submit" class="glow-btn">Submit Feedback</button>
+      </form>
+
+    </div>
+    {% endif %}
+  </section>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+
+      const realFile = document.getElementById("real-file");
+      const fileChosen = document.getElementById("file-chosen");
+
+      if (realFile && fileChosen) {
+        realFile.addEventListener("change", () => {
+          fileChosen.textContent =
+            realFile.files.length > 0 ?
+            realFile.files[0].name :
+            "No file chosen";
+        });
+      }
+    });
+
+
+
+    const reportForm = document.getElementById("reportForm");
+    const loginAlert = document.querySelector("#report .login-alert");
+
+    reportForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const res = await fetch("{% url 'report_issue' %}", {
+        method: "POST",
+        body: new FormData(reportForm),
+        credentials: "same-origin"
+      });
+
+      if (res.status === 401) {
+
+        // RESET ALERT
+        loginAlert.classList.remove("show");
+        void loginAlert.offsetWidth;
+
+        // SHOW ALERT
+        loginAlert.classList.add("show");
+
+        // SHAKE FORM
+        reportForm.classList.remove("shake");
+        void reportForm.offsetWidth;
+        reportForm.classList.add("shake");
+
+        // AUTO HIDE
+        setTimeout(() => {
+          loginAlert.classList.remove("show");
+        }, 3000);
+
+        return;
+      }
+
+      window.location.reload();
+    });
+    const trackBtn = document.getElementById("trackBtn");
+    const trackForm = document.getElementById("trackForm");
+    const trackResults = document.getElementById("trackResults");
+    const trackAlert = document.querySelector("#track .login-alert");
+
+    if (trackBtn) {
+      trackBtn.addEventListener("click", async () => {
+
+        trackResults.innerHTML = "Tracking...";
+
+        const formData = new FormData(trackForm);
+
+        try {
+          const res = await fetch("{% url 'track_issue' %}", {
+            method: "POST",
+            body: formData,
+            credentials: "same-origin"
+          });
+
+          // 🔴 NOT LOGGED IN
+          if (res.status === 401) {
+
+            // RESET ALERT
+            trackAlert.style.opacity = "0";
+            void trackAlert.offsetWidth;
+
+            // SHOW ALERT
+            trackAlert.style.opacity = "1";
+
+            // SHAKE FORM
+            trackForm.classList.remove("shake");
+            void trackForm.offsetWidth;
+            trackForm.classList.add("shake");
+
+            // AUTO HIDE
+            setTimeout(() => {
+              trackAlert.style.opacity = "0";
+            }, 3000);
+
+            trackResults.innerHTML = "";
+            return;
+          }
+
+          // 🟢 SUCCESS
+          const html = await res.text();
+          trackResults.innerHTML = html;
+
+        } catch {
+          trackResults.innerHTML = "Failed to track.";
+        }
+
+      });
+    }
+    const feedbackForm = document.getElementById("feedbackForm");
+    const feedbackAlert = document.querySelector("#feed .login-alert");
+
+    if (feedbackForm) {
+      feedbackForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const res = await fetch("{% url 'submit_feedback' %}", {
+          method: "POST",
+          body: new FormData(feedbackForm),
+          credentials: "same-origin"
+        });
+
+        // 🔴 NOT LOGGED IN
+        if (res.status === 401) {
+
+          feedbackAlert.style.opacity = "0";
+          void feedbackAlert.offsetWidth;
+
+          feedbackAlert.style.opacity = "1";
+
+          feedbackForm.classList.remove("shake");
+          void feedbackForm.offsetWidth;
+          feedbackForm.classList.add("shake");
+
+          setTimeout(() => {
+            feedbackAlert.style.opacity = "0";
+          }, 3000);
+
+          return;
+        }
+
+        // 🟢 SUCCESS
+        feedbackForm.reset();
+        alert("Feedback submitted successfully!");
+      });
+    }
+  </script>
+
+</body>
+
+</html>

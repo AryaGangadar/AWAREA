@@ -1,0 +1,14 @@
+<form method="post">
+    {% csrf_token %}
+
+    <label>Type</label>
+    {{ form.submission_type }}
+
+    <label>Subject</label>
+    {{ form.subject }}
+
+    <label>Message</label>
+    {{ form.message }}
+
+    <button type="submit">Submit</button>
+</form>
